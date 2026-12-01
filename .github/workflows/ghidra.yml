@@ -1,0 +1,39 @@
+name: Ghidra Decompile
+
+on:
+  workflow_dispatch:
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Ghidra
+        run: |
+          wget -q https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.3.2_build/ghidra_11.3.2_PUBLIC_20250415.zip -O ghidra.zip
+          unzip -q ghidra.zip
+          mv ghidra_11.3.2_PUBLIC ghidra
+
+      - name: Install Java
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk
+
+      - name: Decompile library
+        run: |
+          mkdir -p output
+          ./ghidra/support/analyzeHeadless . ghidra_project \
+            -import libnative-lib.so \
+            -processor AARCH64:LE:64:v8A \
+            -scriptPath . \
+            -postScript decompile.py \
+            -deleteProject
+
+      - name: Upload decompilation
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-decompilation
+          path: /tmp/decompilation.c
