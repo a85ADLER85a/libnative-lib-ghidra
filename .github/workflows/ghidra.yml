@@ -17,17 +17,14 @@ jobs:
           unzip -q ghidra.zip
           mv ghidra_11.3.2_PUBLIC ghidra
 
-      - name: Install Java
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y openjdk-21-jdk
+      - name: Check Java
+        run: java -version
 
       - name: Decompile library
         run: |
           mkdir -p output
           ./ghidra/support/analyzeHeadless . ghidra_project \
             -import libnative-lib.so \
-            -processor AARCH64:LE:64:v8A \
             -scriptPath . \
             -postScript decompile.py \
             -deleteProject
@@ -37,3 +34,4 @@ jobs:
         with:
           name: ghidra-decompilation
           path: /tmp/decompilation.c
+          if-no-files-found: error
