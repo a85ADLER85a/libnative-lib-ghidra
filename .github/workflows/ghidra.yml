@@ -25,6 +25,9 @@ jobs:
         run: |
           mkdir -p output
           rm -f /tmp/decompilation.c
+          rm -f /tmp/functions.txt /tmp/strings.txt
+          rm -f /tmp/imports.txt /tmp/exports.txt /tmp/symbols.txt
+
           PROJECT_DIR=$(mktemp -d)
 
           ./ghidra/support/analyzeHeadless "$PROJECT_DIR" ghidra_project \
@@ -34,11 +37,17 @@ jobs:
             -deleteProject
 
           test -s /tmp/decompilation.c
-          cp /tmp/decompilation.c output/libTryMod_decompiled.c
 
-      - name: Upload decompilation
+          cp /tmp/decompilation.c output/libTryMod_decompiled.c
+          cp /tmp/functions.txt output/
+          cp /tmp/strings.txt output/
+          cp /tmp/imports.txt output/
+          cp /tmp/exports.txt output/
+          cp /tmp/symbols.txt output/
+
+      - name: Upload all reports
         uses: actions/upload-artifact@v4
         with:
-          name: libTryMod-decompilation
-          path: output/libTryMod_decompiled.c
+          name: libTryMod-full-analysis
+          path: output/
           if-no-files-found: error
