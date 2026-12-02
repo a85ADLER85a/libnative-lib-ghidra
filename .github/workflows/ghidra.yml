@@ -1,3 +1,4 @@
+
 name: Ghidra Decompile
 
 on:
@@ -20,18 +21,24 @@ jobs:
       - name: Check Java
         run: java -version
 
-      - name: Decompile library
+      - name: Decompile libTryMod
         run: |
           mkdir -p output
-          ./ghidra/support/analyzeHeadless . ghidra_project \
-            -import libnative-lib.so \
+          rm -f /tmp/decompilation.c
+          PROJECT_DIR=$(mktemp -d)
+
+          ./ghidra/support/analyzeHeadless "$PROJECT_DIR" ghidra_project \
+            -import "$GITHUB_WORKSPACE/libTryMod.so" \
             -scriptPath . \
             -postScript decompile.py \
             -deleteProject
 
+          test -s /tmp/decompilation.c
+          cp /tmp/decompilation.c output/libTryMod_decompiled.c
+
       - name: Upload decompilation
         uses: actions/upload-artifact@v4
         with:
-          name: ghidra-decompilation
-          path: /tmp/decompilation.c
+          name: libTryMod-decompilation
+          path: output/libTryMod_decompiled.c
           if-no-files-found: error
